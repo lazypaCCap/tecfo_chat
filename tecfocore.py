@@ -7,6 +7,7 @@
 import subprocess
 import os
 import json
+import API.APIOllama
 #定义目录
 目录 = os.path.expanduser("~/.config/tecfo")
 设置文件 = os.path.expanduser("~/.config/tecfo/设置.json")
@@ -36,14 +37,13 @@ class core:
             json.dump(数据, f, indent=4, ensure_ascii=False)
     def askn(self,问题):
         种子 = str(int.from_bytes(os.urandom(4), "big") % 1000000 + 1)
-        结果 = subprocess.run(
-            ["python3", "tecfoCLI.py", 问题, 温度,重复惩罚,种子,最大生成长度,上下文长度,top_k,top_p,停止词,存活时间,模型名,"False"],
-            capture_output=True,
-            text=True
-        )
-        if 结果.stdout == None:
-            错误="error"
-            return 错误
+        结果,haveerror = API.APIOllama.ollama(问题, 温度, 重复惩罚, 种子, 最大生成长度, 上下文长度, top_k, top_p, 停止词, 存活时间,模型名,False)
+        if haveerror:
+            return 结果
         else:
-            return 结果.stdout
+            if 结果 == "":
+                错误="error"
+                return 错误
+            else:
+                return 结果
     

@@ -47,7 +47,7 @@ def 输入():
         print("请附带参数.")
         sys.exit(1)
     流式 = (r[20] == 'True')
-    ollama(r[21],r[10],r[11],r[12],r[13],r[14],r[15],r[16],r[17],r[18],r[19],流式)
+    print ("ollama(r[21],r[10],r[11],r[12],r[13],r[14],r[15],r[16],r[17],r[18],r[19],流式)")
 def ollama(提示词, 温度, 重复惩罚, 种子, 最大生成长度, 上下文长度, top_k, top_p, 停止词, 存活时间,模型名,流式):
     url = "http://127.0.0.1:11434/api/generate"
     options = {}
@@ -68,12 +68,16 @@ def ollama(提示词, 温度, 重复惩罚, 种子, 最大生成长度, 上下�
     payload["options"]["num_ctx"] = int(上下文长度)
     payload["options"]["top_k"] = int(top_k)
     payload["options"]["top_p"] = float(top_p)
-    payload["keep_alive"] = 存活时间
+    payload["keep_alive"] = int(存活时间)
     if 流式 == False:
         req = urllib.request.Request(url, data=json.dumps(payload).encode(), headers={"Content-Type": "application/json"})
-        with urllib.request.urlopen(req) as resp:
+        try:
+            with urllib.request.urlopen(req) as resp:
+                return json.loads(resp.read().decode())["response"],False
+        except(urllib.error.HTTPError) as e:
+            return '错误！以下为响应体的"error'+e.read().decode("utf-8", errors="replace"),True
 #             print(json.loads(resp.read().decode()))
-            print(json.loads(resp.read().decode())["response"])
+                
     else:
         req = urllib.request.Request(url,data=json.dumps(payload).encode(), headers={"Content-Type": "application/json"})
         with urllib.request.urlopen(req) as resp:
